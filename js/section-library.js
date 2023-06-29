@@ -3,7 +3,7 @@
  * Behaviors Section Library general scripts.
  */
 
-(function ($, _, Drupal, drupalSettings) {
+(function ($, _, Drupal, drupalSettings, once) {
   "use strict";
 
   var layoutBuilderSectionLibraryFiltered = false;
@@ -31,8 +31,7 @@
         }
       };
 
-      $('input.js-layout-builder-section-library-filter', context).once('js-layout-builder-section-library-filter').on('keyup', Drupal.debounce(filterSectionLibraryList, 200));
+      $(once('js-layout-builder-section-library-filter', 'input.js-layout-builder-section-library-filter', context)).on('keyup', Drupal.debounce(filterSectionLibraryList, 200));
     }
   };
-
-})(window.jQuery, window._, window.Drupal, window.drupalSettings);
+})(window.jQuery, window._, window.Drupal, window.drupalSettings, window.once);
