@@ -2,6 +2,7 @@
 
 namespace Drupal\section_library;
 
+use Drupal\Core\Utility\Error;
 use Drupal\layout_builder\Plugin\Block\InlineBlock;
 use Drupal\layout_builder\SectionComponent;
 use Drupal\layout_builder\Section;
@@ -108,7 +109,8 @@ trait DeepCloningTrait {
           $configuration['block_serialized'] = serialize($duplicate_entity);
         }
         catch (\ReflectionException $e) {
-          watchdog_exception('section_library', $e);
+          $logger = \Drupal::logger('section_library');
+          Error::logException($logger, $e);
         }
       }
 
