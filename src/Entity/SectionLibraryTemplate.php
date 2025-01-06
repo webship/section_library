@@ -169,7 +169,7 @@ class SectionLibraryTemplate extends ContentEntityBase implements SectionLibrary
         ],
       ])
       ->setDisplayOptions('form', [
-        'type' => 'hidden',
+        'region' => 'hidden',
       ]);
 
     $fields['entity_id'] = BaseFieldDefinition::create('entity_reference')
