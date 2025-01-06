@@ -14,7 +14,7 @@ class SectionLibraryTest extends BrowserTestBase {
   /**
    * {@inheritdoc}
    */
-  protected $defaultTheme = 'stable';
+  protected $defaultTheme = 'stark';
 
   /**
    * An admin user with permission to use the Section Library.
