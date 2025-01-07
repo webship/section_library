@@ -6,13 +6,13 @@ use Drupal\Component\Plugin\Exception\ContextException;
 use Drupal\Core\Ajax\AjaxFormHelperTrait;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\layout_builder\Controller\LayoutRebuildTrait;
 use Drupal\layout_builder\LayoutBuilderHighlightTrait;
 use Drupal\layout_builder\LayoutTempstoreRepositoryInterface;
 use Drupal\layout_builder\SectionStorageInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Drupal\section_library\Entity\SectionLibraryTemplate;
 use Drupal\section_library\DeepCloningTrait;
-use Drupal\section_library\SectionLibraryRebuildTrait;
 use Drupal\Component\Uuid\UuidInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 
@@ -27,7 +27,7 @@ class AddSectionToLibraryForm extends FormBase {
   use AjaxFormHelperTrait;
   use LayoutBuilderHighlightTrait;
   use DeepCloningTrait;
-  use SectionLibraryRebuildTrait;
+  use LayoutRebuildTrait;
 
   /**
    * The layout tempstore repository.
@@ -190,7 +190,7 @@ class AddSectionToLibraryForm extends FormBase {
    * {@inheritdoc}
    */
   protected function successfulAjaxSubmit(array $form, FormStateInterface $form_state) {
-    return $this->closeDialog();
+    return $this->rebuildAndClose($this->sectionStorage);
   }
 
 }
