@@ -101,7 +101,7 @@ class AddTemplateToLibraryForm extends FormBase {
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state, SectionStorageInterface $section_storage = NULL, $delta = NULL) {
+  public function buildForm(array $form, FormStateInterface $form_state, ?SectionStorageInterface $section_storage = NULL, ?int $delta = NULL) {
     $this->sectionStorage = $section_storage;
     $this->delta = $delta;
 
