@@ -121,7 +121,7 @@ class AddTemplateToLibraryForm extends FormBase {
       '#multiple' => FALSE,
       '#upload_location' => 'public://',
       '#upload_validators' => [
-        'file_validate_extensions' => ['gif png jpg jpeg'],
+        'FileExtension' => ['gif png jpg jpeg'],
       ],
     ];
 
