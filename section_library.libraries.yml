@@ -5,4 +5,5 @@ section_library:
   js:
     js/section-library.js: { }
   dependencies:
+    - core/drupal
     - core/once

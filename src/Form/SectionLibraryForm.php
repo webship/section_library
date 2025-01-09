@@ -13,15 +13,7 @@ class SectionLibraryForm extends ContentEntityForm {
   /**
    * {@inheritdoc}
    */
-  public function form(array $form, FormStateInterface $form_state) {
-    $form = parent::form($form, $form_state);
-    return $form;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function save(array $form, FormStateInterface $form_state) {
+  public function save(array $form, FormStateInterface $form_state): int {
     $status = $this->entity->save();
     $label = $this->entity->label();
 
@@ -45,6 +37,7 @@ class SectionLibraryForm extends ContentEntityForm {
     }
 
     $form_state->setRedirect('entity.section_library_template.collection');
+    return $status;
   }
 
 }

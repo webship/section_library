@@ -9,5 +9,8 @@
  * Implements hook_element_info_alter().
  */
 function section_library_element_info_alter(array &$types) {
-  $types['layout_builder']['#pre_render'][] = '\Drupal\section_library\SectionLibraryRender::preRender';
+  // Add a pre-render callback to the layout_builder element type.
+  if (isset($types['layout_builder'])) {
+    $types['layout_builder']['#pre_render'][] = '\Drupal\section_library\SectionLibraryRender::preRender';
+  }
 }

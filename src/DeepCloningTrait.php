@@ -68,13 +68,13 @@ trait DeepCloningTrait {
   }
 
   /**
-   * Clone and replace the section compnenets.
+   * Clone and replace the section components.
    *
    * @param object $section
    *   The section object.
    *
    * @return object
-   *   The modefied section object.
+   *   The modified section object.
    */
   protected function cloneAndReplaceSectionComponents($section) {
     foreach ($section->getComponents() as $uuid => $component) {
@@ -138,7 +138,7 @@ trait DeepCloningTrait {
     foreach ($entity_fields as $field_key => $entity_field) {
       $value = $entity_field->getValue();
       // Handle Paragraph as special case as it does not support
-      // referencedEntities(), check issue #3089724, also it uses revsion id.
+      // referencedEntities(), check issue #3089724, also it uses revision id.
       $this->cloneReferencedParagraphsEntities($field_key, $entity_field, $entity);
 
       // The general rule for any entity.
@@ -146,7 +146,7 @@ trait DeepCloningTrait {
         $target_entity = $entity_field->getDataDefinition()->getTargetEntityTypeId();
         $referenced_entities = $entity_field->referencedEntities();
         // Create a duplicate entity reference and replace
-        // the current target ids with the new entites.
+        // the current target ids with the new entities.
         $new_referenced_target_ids = [];
         if (
           in_array($target_entity, $this->getAllowedTypes())

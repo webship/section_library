@@ -76,13 +76,13 @@ class ChooseSectionFromLibraryController implements ContainerInjectionInterface 
    * @return array
    *   A render array.
    */
-  public function build(SectionStorageInterface $section_storage, $delta) {
+  public function build(SectionStorageInterface $section_storage, int $delta) {
     $build['filter'] = [
       '#type' => 'search',
       '#title' => $this->t('Filter by section label'),
       '#title_display' => 'invisible',
       '#size' => 30,
-      '#placeholder' => $this->t('Filter by section label'),
+      '#placeholder' => $this->t('Filter by label'),
       '#attributes' => [
         'class' => [
           'section-library-filter',
@@ -90,9 +90,34 @@ class ChooseSectionFromLibraryController implements ContainerInjectionInterface 
         ],
         'title' => $this->t('Enter a part of the section label to filter by.'),
       ],
+      '#prefix' => '<div class="section-library-filters">',
+    ];
+
+    $template_types = [
+      'any' => '- Any Type -',
+      'section' => 'Section',
+      'template' => 'Template',
+    ];
+
+    $build['type'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Type'),
+      '#title_display' => 'invisible',
+      '#options' => $template_types,
+      '#attributes' => [
+        'class' => [
+          'section-library-filter-type',
+          'js-layout-builder-section-library-filter-type',
+        ],
+        'title' => $this->t('Filter by type.'),
+      ],
+      '#suffix' => '</div>',
     ];
 
     $build['sections'] = $this->getSectionLinks($section_storage, $delta);
+
+    // Attach the library directly in case this is in an iframe.
+    $build['#attached']['library'][] = 'section_library/section_library';
     return $build;
   }
 
@@ -113,6 +138,9 @@ class ChooseSectionFromLibraryController implements ContainerInjectionInterface 
     foreach ($sections as $section_id => $section) {
       $attributes = $this->getAjaxAttributes();
       $attributes['class'][] = 'js-layout-builder-section-library-link';
+      // Add type of template as a data attribute to allow filtering.
+      $attributes['data-section-type'] = strtolower($section->get('type')->value);
+
       // Default library image.
       $img_path = $this->extensionListModule->getPath('section_library') . '/images/default.png';
       if ($fid = $section->get('image')->target_id) {
@@ -122,7 +150,7 @@ class ChooseSectionFromLibraryController implements ContainerInjectionInterface 
 
       $icon_url = \Drupal::service('file_url_generator')->generateString($img_path);
       $link = [
-        'title' => Markup::create('<img src="' . $icon_url . '" class="section-library-link-img" /> ' . '<span class="section-library-link-label">' . $section->label() . '</span>'),
+        'title' => Markup::create('<span class="section-library-link-img"><img src="' . $icon_url . '"/></span> ' . '<span class="section-library-link-label">' . $section->label() . '</span>'),
         'url' => Url::fromRoute('section_library.import_section_from_library',
           [
             'section_library_id' => $section_id,
