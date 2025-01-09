@@ -108,7 +108,7 @@ class AddSectionToLibraryForm extends FormBase {
     $form['label'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Label'),
-      '#maxlength' => 255,
+      '#maxlength' => 50,
       '#default_value' => '',
       '#required' => TRUE,
     ];
