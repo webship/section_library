@@ -137,7 +137,8 @@ class SectionLibraryTemplate extends ContentEntityBase implements SectionLibrary
         ],
       ])
       ->setDisplayConfigurable('form', TRUE)
-      ->setDisplayConfigurable('view', TRUE);
+      ->setDisplayConfigurable('view', TRUE)
+      ->setRequired(TRUE);
 
     $fields['label'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Label'))
