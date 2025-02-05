@@ -4,5 +4,7 @@ type: module
 core_version_requirement: ^10.3 || ^11
 package: 'Layout Builder'
 dependencies:
+  - drupal:image
   - drupal:layout_builder
   - drupal:options
+  - drupal:views

@@ -2,16 +2,20 @@
 
 namespace Drupal\section_library\Form;
 
+use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Component\Plugin\Exception\ContextException;
 use Drupal\Core\Ajax\AjaxFormHelperTrait;
-use Drupal\Core\Form\FormBase;
+use Drupal\Core\Ajax\AjaxResponse;
+use Drupal\Core\Entity\ContentEntityForm;
+use Drupal\Core\Entity\Entity\EntityFormDisplay;
+use Drupal\Core\Entity\EntityRepositoryInterface;
+use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\layout_builder\Controller\LayoutRebuildTrait;
 use Drupal\layout_builder\LayoutBuilderHighlightTrait;
 use Drupal\layout_builder\LayoutTempstoreRepositoryInterface;
 use Drupal\layout_builder\SectionStorageInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
-use Drupal\section_library\Entity\SectionLibraryTemplate;
 use Drupal\section_library\DeepCloningTrait;
 use Drupal\Component\Uuid\UuidInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -22,7 +26,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
  * @internal
  *   Form classes are internal.
  */
-class AddSectionToLibraryForm extends FormBase {
+class AddSectionToLibraryForm extends ContentEntityForm {
 
   use AjaxFormHelperTrait;
   use LayoutBuilderHighlightTrait;
@@ -34,39 +38,45 @@ class AddSectionToLibraryForm extends FormBase {
    *
    * @var \Drupal\layout_builder\LayoutTempstoreRepositoryInterface
    */
-  protected $layoutTempstoreRepository;
+  protected LayoutTempstoreRepositoryInterface $layoutTempstoreRepository;
 
   /**
    * The section storage.
    *
    * @var \Drupal\layout_builder\SectionStorageInterface
    */
-  protected $sectionStorage;
+  protected SectionStorageInterface $sectionStorage;
 
   /**
    * The field delta.
    *
    * @var int
    */
-  protected $delta;
+  protected int $delta;
+
+  /**
+   * The template type - section or template.
+   *
+   * @var string
+   */
+  protected string $templateType;
 
   /**
    * The UUID generator.
    *
    * @var \Drupal\Component\Uuid\UuidInterface
    */
-  protected $uuidGenerator;
-
-  /**
-   * The entity type manager.
-   *
-   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
-   */
-  protected $entityTypeManager;
+  protected UuidInterface $uuidGenerator;
 
   /**
    * Constructs a new AddSectionToLibraryForm.
    *
+   * @param \Drupal\Core\Entity\EntityRepositoryInterface $entity_repository
+   *   The entity repository service.
+   * @param \Drupal\Core\Entity\EntityTypeBundleInfoInterface $entity_type_bundle_info
+   *   The entity type bundle service.
+   * @param \Drupal\Component\Datetime\TimeInterface $time
+   *   The time service.
    * @param \Drupal\layout_builder\LayoutTempstoreRepositoryInterface $layout_tempstore_repository
    *   The layout tempstore repository.
    * @param \Drupal\Component\Uuid\UuidInterface $uuid
@@ -74,10 +84,13 @@ class AddSectionToLibraryForm extends FormBase {
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
    *   The entity type manager.
    */
-  public function __construct(LayoutTempstoreRepositoryInterface $layout_tempstore_repository, UuidInterface $uuid, EntityTypeManagerInterface $entity_type_manager) {
+  public function __construct(EntityRepositoryInterface $entity_repository, EntityTypeBundleInfoInterface $entity_type_bundle_info, TimeInterface $time, LayoutTempstoreRepositoryInterface $layout_tempstore_repository, UuidInterface $uuid, EntityTypeManagerInterface $entity_type_manager) {
+    parent::__construct($entity_repository, $entity_type_bundle_info, $time);
     $this->layoutTempstoreRepository = $layout_tempstore_repository;
     $this->uuidGenerator = $uuid;
     $this->entityTypeManager = $entity_type_manager;
+    $this->entity = $this->entityTypeManager->getStorage('section_library_template')->create([]);
+    $this->operation = 'create';
   }
 
   /**
@@ -85,6 +98,9 @@ class AddSectionToLibraryForm extends FormBase {
    */
   public static function create(ContainerInterface $container) {
     return new static(
+      $container->get('entity.repository'),
+      $container->get('entity_type.bundle.info'),
+      $container->get('datetime.time'),
       $container->get('layout_builder.tempstore_repository'),
       $container->get('uuid'),
       $container->get('entity_type.manager')
@@ -94,44 +110,42 @@ class AddSectionToLibraryForm extends FormBase {
   /**
    * {@inheritdoc}
    */
-  public function getFormId() {
-    return 'section_library_add_section_to_library';
+  protected function init(FormStateInterface $form_state) {
+    // Ensure we act on the translation object corresponding to the current form
+    // language.
+    $this->initFormLangcodes($form_state);
+    $langcode = $this->getFormLangcode($form_state);
+    $this->entity = $this->entity->hasTranslation($langcode) ? $this->entity->getTranslation($langcode) : $this->entity->addTranslation($langcode);
+
+    $form_display = EntityFormDisplay::collectRenderDisplay($this->entity, $this->getOperation());
+    $this->setFormDisplay($form_display, $form_state);
+
+    // Skip EntityForm::init().
+    // Flag that this form has been initialized.
+    $form_state->set('entity_form_initialized', TRUE);
   }
 
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state, ?SectionStorageInterface $section_storage = NULL, ?int $delta = NULL) {
+  public function buildForm(array $form, FormStateInterface $form_state, string $template_type = 'section', ?SectionStorageInterface $section_storage = NULL, ?int $delta = NULL) {
     $this->sectionStorage = $section_storage;
     $this->delta = $delta;
+    $this->templateType = $template_type;
 
-    $form['label'] = [
-      '#type' => 'textfield',
-      '#title' => $this->t('Label'),
-      '#maxlength' => 50,
-      '#default_value' => '',
-      '#required' => TRUE,
-    ];
+    $form = parent::buildForm($form, $form_state);
 
-    $form['image'] = [
-      '#type' => 'managed_file',
-      '#title' => $this->t('Image'),
-      '#description' => $this->t("Upload the section image or screenshot. <br />Allowed extensions: gif png jpg jpeg."),
-      '#required' => FALSE,
-      '#multiple' => FALSE,
-      '#upload_location' => 'public://',
-      '#upload_validators' => [
-        'FileExtension' => ['gif png jpg jpeg'],
-      ],
-    ];
+    if (isset($form['actions']['submit'])) {
+      if ($this->templateType === 'template') {
+        $form['actions']['submit']['#value'] = $this->t('Add template');
+      }
+      else {
+        $form['actions']['submit']['#value'] = $this->t('Add section');
+      }
 
-    $form['actions']['submit'] = [
-      '#type' => 'submit',
-      '#value' => $this->t('Add section'),
-      '#button_type' => 'primary',
-    ];
-    if ($this->isAjax()) {
-      $form['actions']['submit']['#ajax']['callback'] = '::ajaxSubmit';
+      if ($this->isAjax()) {
+        $form['actions']['submit']['#ajax']['callback'] = '::ajaxSubmit';
+      }
     }
 
     $form['#attributes']['data-layout-builder-target-highlight-id'] = $this->sectionAddHighlightId($delta);
@@ -144,9 +158,18 @@ class AddSectionToLibraryForm extends FormBase {
   /**
    * {@inheritdoc}
    */
-  public function submitForm(array &$form, FormStateInterface $form_state) {
-    $current_section = $this->sectionStorage->getSection($this->delta);
-    $deep_cloned_section = $this->deepCloneSection($current_section);
+  public function buildEntity(array $form, FormStateInterface $form_state) {
+    /** @var \Drupal\Core\Entity\ContentEntityInterface $entity */
+    $entity = parent::buildEntity($form, $form_state);
+
+    if ($this->templateType === 'template') {
+      $sections = $this->sectionStorage->getSections();
+      $deep_cloned_section = $this->deepCloneSections($sections);
+    }
+    else {
+      $current_section = $this->sectionStorage->getSection($this->delta);
+      $deep_cloned_section = $this->deepCloneSection($current_section);
+    }
 
     $layout_entity = NULL;
     foreach (['entity', 'display'] as $name) {
@@ -161,26 +184,19 @@ class AddSectionToLibraryForm extends FormBase {
       throw new ContextException('', 0, $e);
     }
 
-    $entity_values = [
-      'label' => $form_state->getValue('label'),
-      'layout_section' => $deep_cloned_section,
-      'type' => 'section',
-      'entity_type' => $layout_entity->getEntityTypeId(),
-      'entity_id' => $layout_entity->id(),
-    ];
+    $entity->set('layout_section', $deep_cloned_section);
+    $entity->set('type', $this->templateType);
+    $entity->set('entity_type', $layout_entity->getEntityTypeId());
+    $entity->set('entity_id', $layout_entity->id());
 
-    $fid = $form_state->getValue(['image', 0]);
+    return $entity;
+  }
 
-    if (!empty($fid)) {
-      $file = $this->entityTypeManager->getStorage('file')->load($fid);
-      $file->setPermanent();
-      $file->save();
-
-      $entity_values['image'] = $fid;
-    }
-
-    $section = SectionLibraryTemplate::create($entity_values);
-    $section->save();
+  /**
+   * {@inheritdoc}
+   */
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
+    parent::submitForm($form, $form_state);
 
     $this->layoutTempstoreRepository->set($this->sectionStorage);
     $form_state->setRedirectUrl($this->sectionStorage->getLayoutBuilderUrl());
@@ -189,8 +205,21 @@ class AddSectionToLibraryForm extends FormBase {
   /**
    * {@inheritdoc}
    */
-  protected function successfulAjaxSubmit(array $form, FormStateInterface $form_state) {
+  protected function successfulAjaxSubmit(array $form, FormStateInterface $form_state): AjaxResponse {
     return $this->rebuildAndClose($this->sectionStorage);
+  }
+
+  /**
+   * Callback for setting the route title.
+   *
+   * @param string $template_type
+   *   Template type from the route.
+   *
+   * @return string
+   *   Title to use for the route.
+   */
+  public function titleCallback(string $template_type = 'section'): string {
+    return $this->t('Add %type to library', ['%type' => $template_type]);
   }
 
 }

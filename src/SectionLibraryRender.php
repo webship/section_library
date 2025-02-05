@@ -102,6 +102,7 @@ class SectionLibraryRender implements TrustedCallbackInterface {
           $add_to_library_url = Url::fromRoute(
             'section_library.add_section_to_library',
             [
+              'template_type' => 'section',
               'section_storage_type' => $params['section_storage_type'],
               'section_storage' => $params['section_storage'],
               'delta' => $params['delta'],
@@ -119,8 +120,8 @@ class SectionLibraryRender implements TrustedCallbackInterface {
           $sections[$key]['layout-builder__section'] = $layout_section;
         }
       }
-      // Only add "Add this template to library" link if there are parameters.
-      if (isset($params)) {
+      // Only add "Add template to library" if there is at least one section.
+      if (isset($params['delta']) && $params['delta'] > 0) {
         $add_template_link_options = [
           'attributes' => [
             'class' => ['layout-builder__link--add-template-to-library', 'button'],
@@ -128,8 +129,9 @@ class SectionLibraryRender implements TrustedCallbackInterface {
         ];
         // Button to save all sections in this layout to the library.
         $add_template_to_library_url = Url::fromRoute(
-          'section_library.add_template_to_library',
+          'section_library.add_section_to_library',
           [
+            'template_type' => 'template',
             'section_storage_type' => $params['section_storage_type'],
             'section_storage' => $params['section_storage'],
             'delta' => $params['delta'],

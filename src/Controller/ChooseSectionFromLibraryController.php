@@ -5,7 +5,9 @@ namespace Drupal\section_library\Controller;
 use Drupal\Core\Ajax\AjaxHelperTrait;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
-use Drupal\Core\Extension\ExtensionList;
+use Drupal\Core\Extension\ModuleHandler;
+use Drupal\Core\File\FileUrlGenerator;
+use Drupal\Core\Render\Renderer;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Url;
 use Drupal\layout_builder\Context\LayoutBuilderContextTrait;
@@ -33,26 +35,46 @@ class ChooseSectionFromLibraryController implements ContainerInjectionInterface 
    *
    * @var \Drupal\Core\Entity\EntityTypeManagerInterface
    */
-  protected $entityTypeManager;
+  protected EntityTypeManagerInterface $entityTypeManager;
 
   /**
    * The extension list module service.
    *
-   * @var \Drupal\Core\Extension\ExtensionList
+   * @var \Drupal\Core\Extension\ModuleHandler
    */
-  protected $extensionListModule;
+  protected ModuleHandler $moduleHandler;
+
+  /**
+   * The renderer service.
+   *
+   * @var \Drupal\Core\Render\Renderer
+   */
+  protected Renderer $renderer;
+
+  /**
+   * The file url generator service.
+   *
+   * @var \Drupal\Core\File\FileUrlGenerator
+   */
+  protected FileUrlGenerator $fileUrlGenerator;
 
   /**
    * ChooseSectionFromLibraryController constructor.
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
    *   The entity type manager.
-   * @param \Drupal\Core\Extension\ExtensionList $extension_list_module
+   * @param \Drupal\Core\Extension\ModuleHandler $module_handler
    *   The extension list module service.
+   * @param \Drupal\Core\Render\Renderer $renderer
+   *   The renderer service.
+   * @param \Drupal\Core\File\FileUrlGenerator $file_url_generator
+   *   The file url generator service.
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager, ExtensionList $extension_list_module) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, ModuleHandler $module_handler, Renderer $renderer, FileUrlGenerator $file_url_generator) {
     $this->entityTypeManager = $entity_type_manager;
-    $this->extensionListModule = $extension_list_module;
+    $this->moduleHandler = $module_handler;
+    $this->renderer = $renderer;
+    $this->fileUrlGenerator = $file_url_generator;
   }
 
   /**
@@ -61,7 +83,9 @@ class ChooseSectionFromLibraryController implements ContainerInjectionInterface 
   public static function create(ContainerInterface $container) {
     return new static(
       $container->get('entity_type.manager'),
-      $container->get('extension.list.module')
+      $container->get('module_handler'),
+      $container->get('renderer'),
+      $container->get('file_url_generator'),
     );
   }
 
@@ -77,6 +101,13 @@ class ChooseSectionFromLibraryController implements ContainerInjectionInterface 
    *   A render array.
    */
   public function build(SectionStorageInterface $section_storage, int $delta) {
+    $description = $this->getDescription();
+    if (!empty($description)) {
+      $build['description'] = [
+        '#markup' => '<div class="section-library-description">' . $description . '</div>',
+      ];
+    }
+
     $build['filter'] = [
       '#type' => 'search',
       '#title' => $this->t('Filter by section label'),
@@ -132,8 +163,22 @@ class ChooseSectionFromLibraryController implements ContainerInjectionInterface 
    * @return array
    *   The section links render array.
    */
-  protected function getSectionLinks(SectionStorageInterface $section_storage, $delta) {
-    $sections = SectionLibraryTemplate::loadMultiple();
+  protected function getSectionLinks(SectionStorageInterface $section_storage, int $delta) {
+    // Get the configured image style for section images.
+    $templateDisplay = $this->entityTypeManager->getStorage('entity_view_display')->load('section_library_template.section_library_template.default');
+    if ($templateDisplay && $templateDisplay->getRenderer('image')->getSetting('image_style')) {
+      $image_style = $templateDisplay->getRenderer('image')->getSetting('image_style');
+    }
+
+    // Get default image path.
+    // Separate method to allow extending this class to use a different image.
+    $default_path = $this->getDefaultImagePath();
+
+    // Load the section library template options.
+    // Separate method to allow extending this class with different criteria.
+    // Pass parameters in case the context is needed for logic.
+    $sections = $this->getSections($section_storage, $delta);
+
     $links = [];
     foreach ($sections as $section_id => $section) {
       $attributes = $this->getAjaxAttributes();
@@ -141,23 +186,44 @@ class ChooseSectionFromLibraryController implements ContainerInjectionInterface 
       // Add type of template as a data attribute to allow filtering.
       $attributes['data-section-type'] = strtolower($section->get('type')->value);
 
-      // Default library image.
-      $img_path = $this->extensionListModule->getPath('section_library') . '/images/default.png';
       if ($fid = $section->get('image')->target_id) {
         $file = $this->entityTypeManager->getStorage('file')->load($fid);
         $img_path = $file->getFileUri();
+        // Use the configured image style if it exists.
+        if (isset($image_style)) {
+          $img_render_array = [
+            '#theme' => 'image_style',
+            '#style_name' => $image_style,
+            '#uri' => $img_path,
+          ];
+        }
+        else {
+          // Use the original image.
+          $img_render_array = [
+            '#theme' => 'image',
+            '#uri' => $img_path,
+          ];
+        }
+        $img = $this->renderer->render($img_render_array)->__toString();
       }
-
-      $icon_url = \Drupal::service('file_url_generator')->generateString($img_path);
+      else {
+        // Fallback: use default library image from module.
+        $img = '<img src="' . $default_path . '"/>';
+      }
+      $link_params = [];
+      if ($this->moduleHandler->moduleExists('layout_builder_iframe_modal')) {
+        $link_params = ['query' => ['destination' => Url::fromRoute('layout_builder_iframe_modal.redirect')->toString()]];
+      }
       $link = [
-        'title' => Markup::create('<span class="section-library-link-img"><img src="' . $icon_url . '"/></span> ' . '<span class="section-library-link-label">' . $section->label() . '</span>'),
+        'title' => Markup::create('<span class="section-library-link-img">' . $img . '</span><span class="section-library-link-label">' . $section->label() . '</span>'),
         'url' => Url::fromRoute('section_library.import_section_from_library',
           [
             'section_library_id' => $section_id,
             'section_storage_type' => $section_storage->getStorageType(),
             'section_storage' => $section_storage->getStorageId(),
             'delta' => $delta,
-          ]
+          ],
+          $link_params,
         ),
         'attributes' => $attributes,
       ];
@@ -173,6 +239,49 @@ class ChooseSectionFromLibraryController implements ContainerInjectionInterface 
         ],
       ],
     ];
+  }
+
+  /**
+   * Get the path for the default image when no thumbnail is available.
+   *
+   * This is the module's image by default but can be overridden in a subclass.
+   *
+   * @return string
+   *   The path to the default image.
+   */
+  protected function getDefaultImagePath() {
+    $img_path = $this->moduleHandler->getModule('section_library')->getPath() . '/images/default.png';
+    return $this->fileUrlGenerator->generateString($img_path);
+  }
+
+  /**
+   * Get the section options to insert into the layout.
+   *
+   * This is all templates by default but can be overridden in a subclass.
+   *
+   * @param \Drupal\layout_builder\SectionStorageInterface $section_storage
+   *   The section storage.
+   * @param int $delta
+   *   The region the section is going in.
+   *
+   * @return array
+   *   An array of sections.
+   */
+  protected function getSections(SectionStorageInterface $section_storage, int $delta) {
+    // Load all section library templates.
+    return SectionLibraryTemplate::loadMultiple();
+  }
+
+  /**
+   * Get the description for the dialog.
+   *
+   * This is empty by default but can be overridden in a subclass.
+   *
+   * @return string
+   *   The dialog description.
+   */
+  protected function getDescription() {
+    return '';
   }
 
   /**

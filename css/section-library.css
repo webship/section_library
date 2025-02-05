@@ -1,3 +1,7 @@
+.section-library-description {
+  margin: 1rem 0;
+}
+
 .section-library-filter {
   box-sizing: border-box;
 }
@@ -12,6 +16,7 @@
     display: flex;
     justify-content: space-between;
     width: calc(33.3333% - 2rem);
+    margin-bottom: 0;
     padding: 0 0.5rem 1rem 0.5rem;
   }
 
@@ -95,6 +100,7 @@
   padding-left: 1.6em; /* LTR */
   color: #686868;
   border-bottom: none;
+  /* prettier-ignore */
   background: url(../images/icons/787878/save.svg) transparent center left / 1.5em no-repeat; /* LTR */
 }
 
@@ -108,6 +114,7 @@
   padding-left: 1.3em; /* LTR */
   color: #686868;
   border-bottom: none;
+  /* prettier-ignore */
   background: url(../images/icons/787878/import.svg) transparent center left / 1em no-repeat; /* LTR */
 }
 

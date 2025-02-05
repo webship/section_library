@@ -88,7 +88,7 @@ class ImportSectionFromLibraryController implements ContainerInjectionInterface 
    * @return array
    *   A render array.
    */
-  public function build($section_library_id, SectionStorageInterface $section_storage, $delta) {
+  public function build($section_library_id, SectionStorageInterface $section_storage, int $delta) {
     $section_library_template = SectionLibraryTemplate::load($section_library_id);
     $sections = $section_library_template->get('layout_section')->getValue();
     if ($sections) {

@@ -19,6 +19,7 @@ use Drupal\Core\Field\FieldStorageDefinitionInterface;
  *   id = "section_library_template",
  *   label = @Translation("Section library template"),
  *   handlers = {
+ *     "storage" = "\Drupal\Core\Entity\Sql\SqlContentEntityStorage",
  *     "view_builder" = "Drupal\Core\Entity\EntityViewBuilder",
  *     "list_builder" = "Drupal\section_library\SectionLibraryTemplateListBuilder",
  *     "views_data" = "Drupal\section_library\Entity\SectionLibraryTemplateViewsData",
@@ -33,6 +34,7 @@ use Drupal\Core\Field\FieldStorageDefinitionInterface;
  *     },
  *   },
  *   base_table = "section_library_template",
+ *   data_table = "section_library_template_field_data",
  *   translatable = FALSE,
  *   admin_permission = "administer section library template entities",
  *   entity_keys = {
@@ -48,7 +50,8 @@ use Drupal\Core\Field\FieldStorageDefinitionInterface;
  *     "collection" = "/admin/content/section-library",
  *     "edit-form" = "/admin/content/section-library/{section_library_template}/edit",
  *     "delete-form" = "/admin/content/section-library/{section_library_template}/delete"
- *   }
+ *   },
+ *   field_ui_base_route = "entity.section_library_template.collection"
  * )
  */
 class SectionLibraryTemplate extends ContentEntityBase implements SectionLibraryTemplateInterface {
@@ -190,21 +193,21 @@ class SectionLibraryTemplate extends ContentEntityBase implements SectionLibrary
       ->setDescription(t('The sections storage.'))
       ->setCardinality(FieldStorageDefinitionInterface::CARDINALITY_UNLIMITED);
 
-    $fields['image'] = BaseFieldDefinition::create('file')
+    $fields['image'] = BaseFieldDefinition::create('image')
       ->setLabel(t('Image'))
       ->setDescription(t('The section image.'))
       ->setSettings([
         'uri_scheme' => 'public',
-        'file_directory' => 'credentialing_providers',
+        'file_directory' => 'section_library',
         'file_extensions' => 'gif png jpg jpeg',
       ])
       ->setDisplayOptions('view', [
         'label' => 'hidden',
-        'type' => 'file',
+        'type' => 'image',
         'weight' => -3,
       ])
       ->setDisplayOptions('form', [
-        'type' => 'file',
+        'type' => 'image_image',
         'weight' => -1,
       ])
       ->setDisplayConfigurable('form', TRUE)

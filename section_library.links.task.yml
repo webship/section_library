@@ -1,5 +1,4 @@
-entity.section_library_template.collection:
-  title: Layout Builder Library
+section_library.list_tab:
+  title: List
   route_name: entity.section_library_template.collection
-  base_route: system.admin_content
-  weight: 11
+  base_route: entity.section_library_template.collection

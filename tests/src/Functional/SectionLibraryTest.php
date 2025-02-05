@@ -59,7 +59,7 @@ class SectionLibraryTest extends BrowserTestBase {
   public function testInstall(): void {
     $this->drupalLogin($this->adminUser);
     $this->drupalGet('/admin/content/section-library');
-    $this->assertSession()->pageTextContains('There are no section library template entities yet.');
+    $this->assertSession()->pageTextContains('No templates are available.');
   }
 
 }
