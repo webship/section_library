@@ -3,6 +3,8 @@
 namespace Drupal\section_library\Controller;
 
 use Drupal\Core\Ajax\AjaxHelperTrait;
+use Drupal\Core\Config\ConfigManagerInterface;
+use Drupal\Core\Config\ImmutableConfig;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Extension\ModuleHandler;
@@ -59,6 +61,13 @@ class ChooseSectionFromLibraryController implements ContainerInjectionInterface 
   protected FileUrlGenerator $fileUrlGenerator;
 
   /**
+   * The section library config.
+   *
+   * @var \Drupal\Core\Config\ImmutableConfig
+   */
+  protected ImmutableConfig $config;
+
+  /**
    * ChooseSectionFromLibraryController constructor.
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
@@ -69,12 +78,15 @@ class ChooseSectionFromLibraryController implements ContainerInjectionInterface 
    *   The renderer service.
    * @param \Drupal\Core\File\FileUrlGenerator $file_url_generator
    *   The file url generator service.
+   * @param \Drupal\Core\Config\ConfigManagerInterface $config_manager
+   *   The configuration entity manager.
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager, ModuleHandler $module_handler, Renderer $renderer, FileUrlGenerator $file_url_generator) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, ModuleHandler $module_handler, Renderer $renderer, FileUrlGenerator $file_url_generator, ConfigManagerInterface $config_manager) {
     $this->entityTypeManager = $entity_type_manager;
     $this->moduleHandler = $module_handler;
     $this->renderer = $renderer;
     $this->fileUrlGenerator = $file_url_generator;
+    $this->config = $config_manager->getConfigFactory()->get('section_library.settings');
   }
 
   /**
@@ -86,6 +98,7 @@ class ChooseSectionFromLibraryController implements ContainerInjectionInterface 
       $container->get('module_handler'),
       $container->get('renderer'),
       $container->get('file_url_generator'),
+      $container->get('config.manager'),
     );
   }
 
@@ -124,10 +137,13 @@ class ChooseSectionFromLibraryController implements ContainerInjectionInterface 
       '#prefix' => '<div class="section-library-filters">',
     ];
 
+    // Use configured labels.
+    $sectionLabel = $this->config->get('section_label');
+    $templateLabel = $this->config->get('template_label');
     $template_types = [
-      'any' => '- Any Type -',
-      'section' => 'Section',
-      'template' => 'Template',
+      'any' => $this->t('- Any -'),
+      'section' => $sectionLabel,
+      'template' => $templateLabel,
     ];
 
     $build['type'] = [

@@ -51,7 +51,7 @@ use Drupal\Core\Field\FieldStorageDefinitionInterface;
  *     "edit-form" = "/admin/content/section-library/{section_library_template}/edit",
  *     "delete-form" = "/admin/content/section-library/{section_library_template}/delete"
  *   },
- *   field_ui_base_route = "entity.section_library_template.collection"
+ *   field_ui_base_route = "section_library.admin_index"
  * )
  */
 class SectionLibraryTemplate extends ContentEntityBase implements SectionLibraryTemplateInterface {

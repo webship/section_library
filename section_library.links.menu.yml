@@ -1,5 +1,5 @@
-entity.section_library_template.collection:
-  title: 'Layout Builder Library'
-  description: 'List of section library templates.'
-  parent: system.admin_content
-  route_name: entity.section_library_template.collection
+section_library.admin_index:
+  title: 'Section library'
+  description: 'Configure section library templates.'
+  parent: system.admin_config_content
+  route_name: section_library.admin_index

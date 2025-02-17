@@ -3,6 +3,7 @@ description: 'Create reusable templates for single or multiple sections at the l
 type: module
 core_version_requirement: ^10.3 || ^11
 package: 'Layout Builder'
+configure: section_library.admin_index
 dependencies:
   - drupal:image
   - drupal:layout_builder

@@ -39,3 +39,11 @@ section_library.import_section_from_library:
     parameters:
       section_storage:
         layout_builder_tempstore: TRUE
+
+section_library.admin_index:
+  path: '/admin/config/content/section-library'
+  defaults:
+    _form: '\Drupal\section_library\Form\SettingsForm'
+    _title: 'Section library'
+  requirements:
+    _permission: 'administer section library template entities'

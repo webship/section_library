@@ -6,6 +6,8 @@ use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Component\Plugin\Exception\ContextException;
 use Drupal\Core\Ajax\AjaxFormHelperTrait;
 use Drupal\Core\Ajax\AjaxResponse;
+use Drupal\Core\Config\ConfigManagerInterface;
+use Drupal\Core\Config\ImmutableConfig;
 use Drupal\Core\Entity\ContentEntityForm;
 use Drupal\Core\Entity\Entity\EntityFormDisplay;
 use Drupal\Core\Entity\EntityRepositoryInterface;
@@ -69,6 +71,13 @@ class AddSectionToLibraryForm extends ContentEntityForm {
   protected UuidInterface $uuidGenerator;
 
   /**
+   * The section library config.
+   *
+   * @var \Drupal\Core\Config\ImmutableConfig
+   */
+  protected ImmutableConfig $config;
+
+  /**
    * Constructs a new AddSectionToLibraryForm.
    *
    * @param \Drupal\Core\Entity\EntityRepositoryInterface $entity_repository
@@ -83,14 +92,25 @@ class AddSectionToLibraryForm extends ContentEntityForm {
    *   The UUID generator.
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
    *   The entity type manager.
+   * @param \Drupal\Core\Config\ConfigManagerInterface $config_manager
+   *   The configuration entity manager.
    */
-  public function __construct(EntityRepositoryInterface $entity_repository, EntityTypeBundleInfoInterface $entity_type_bundle_info, TimeInterface $time, LayoutTempstoreRepositoryInterface $layout_tempstore_repository, UuidInterface $uuid, EntityTypeManagerInterface $entity_type_manager) {
+  public function __construct(
+    EntityRepositoryInterface $entity_repository,
+    EntityTypeBundleInfoInterface $entity_type_bundle_info,
+    TimeInterface $time,
+    LayoutTempstoreRepositoryInterface $layout_tempstore_repository,
+    UuidInterface $uuid,
+    EntityTypeManagerInterface $entity_type_manager,
+    ConfigManagerInterface $config_manager,
+  ) {
     parent::__construct($entity_repository, $entity_type_bundle_info, $time);
     $this->layoutTempstoreRepository = $layout_tempstore_repository;
     $this->uuidGenerator = $uuid;
     $this->entityTypeManager = $entity_type_manager;
     $this->entity = $this->entityTypeManager->getStorage('section_library_template')->create([]);
     $this->operation = 'create';
+    $this->config = $config_manager->getConfigFactory()->get('section_library.settings');
   }
 
   /**
@@ -103,7 +123,8 @@ class AddSectionToLibraryForm extends ContentEntityForm {
       $container->get('datetime.time'),
       $container->get('layout_builder.tempstore_repository'),
       $container->get('uuid'),
-      $container->get('entity_type.manager')
+      $container->get('entity_type.manager'),
+      $container->get('config.manager'),
     );
   }
 
@@ -136,11 +157,14 @@ class AddSectionToLibraryForm extends ContentEntityForm {
     $form = parent::buildForm($form, $form_state);
 
     if (isset($form['actions']['submit'])) {
+      // Use configured labels.
+      $sectionLabel = strtolower($this->config->get('section_label'));
+      $templateLabel = strtolower($this->config->get('template_label'));
       if ($this->templateType === 'template') {
-        $form['actions']['submit']['#value'] = $this->t('Add template');
+        $form['actions']['submit']['#value'] = $this->t('Add :templateLabel', [':templateLabel' => $templateLabel]);
       }
       else {
-        $form['actions']['submit']['#value'] = $this->t('Add section');
+        $form['actions']['submit']['#value'] = $this->t('Add :sectionLabel', [':sectionLabel' => $sectionLabel]);
       }
 
       if ($this->isAjax()) {
@@ -219,7 +243,8 @@ class AddSectionToLibraryForm extends ContentEntityForm {
    *   Title to use for the route.
    */
   public function titleCallback(string $template_type = 'section'): string {
-    return $this->t('Add %type to library', ['%type' => $template_type]);
+    $label = $this->config->get($template_type . '_label');
+    return $this->t('Add %type to Library', ['%type' => $label]);
   }
 
 }

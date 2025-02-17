@@ -94,3 +94,15 @@ function section_library_update_9002() {
   // Commit transaction.
   unset($transaction);
 }
+
+/**
+ * Add default settings for template type labels.
+ */
+function section_library_update_9003() {
+  $config_factory = \Drupal::configFactory();
+  $config = $config_factory->getEditable('section_library.settings');
+  $config->set('langcode', 'en');
+  $config->set('section_label', 'Section');
+  $config->set('template_label', 'Template');
+  $config->save(TRUE);
+}

@@ -24,6 +24,9 @@ class SectionLibraryRender implements TrustedCallbackInterface {
   public static function preRender($elements) {
     if (isset($elements['layout_builder'])) {
       $sections = $elements['layout_builder'];
+      $config = \Drupal::config('section_library.settings');
+      $section_label = strtolower($config->get('section_label'));
+      $template_label = strtolower($config->get('template_label'));
 
       $url_options = [
         'attributes' => [
@@ -39,14 +42,14 @@ class SectionLibraryRender implements TrustedCallbackInterface {
       // Optionally showing the library on Layout Builder Modal.
       $moduleHandler = \Drupal::service('module_handler');
       if ($moduleHandler->moduleExists('layout_builder_modal')) {
-        $config = \Drupal::config('layout_builder_modal.settings');
+        $modal_config = \Drupal::config('layout_builder_modal.settings');
 
         $data_dialog_options = Json::encode([
-          'width' => $config->get('modal_width'),
-          'height' => $config->get('modal_height'),
+          'width' => $modal_config->get('modal_width'),
+          'height' => $modal_config->get('modal_height'),
           'target' => 'layout-builder-modal',
           // cspell:disable-next-line
-          'autoResize' => $config->get('modal_autoresize'),
+          'autoResize' => $modal_config->get('modal_autoresize'),
           'modal' => TRUE,
         ]);
 
@@ -111,7 +114,7 @@ class SectionLibraryRender implements TrustedCallbackInterface {
           );
           $sections[$key]['add_to_library'] = [
             '#type' => 'link',
-            '#title' => t('Add Section to Library'),
+            '#title' => t('Add :section_label to library', [':section_label' => $section_label]),
             '#url' => $add_to_library_url,
             '#access' => $add_to_library_url->access(),
           ];
@@ -140,7 +143,7 @@ class SectionLibraryRender implements TrustedCallbackInterface {
         );
         $add_template_to_library['add_template_to_library'] = [
           '#type' => 'link',
-          '#title' => t('Add this template to library'),
+          '#title' => t('Add this :template_label to library', [':template_label' => $template_label]),
           '#url' => $add_template_to_library_url,
           '#access' => $add_template_to_library_url->access(),
         ];
