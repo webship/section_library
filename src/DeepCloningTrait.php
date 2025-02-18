@@ -155,11 +155,18 @@ trait DeepCloningTrait {
           in_array($target_entity, $this->getAllowedTypes())
           && (!$entity_field->getSetting('target_type')
           || $entity_field->getSetting('target_type') != 'paragraph')) {
-          foreach ($referenced_entities as $entity_reference) {
+          foreach ($referenced_entities as $delta => $entity_reference) {
             // Skip any items not included in getAllowedTypes method.
             // such as User, Media, Taxonomy term, Node...etc.
             if (!in_array($entity_reference->getEntityTypeId(), $this->getAllowedTypes())) {
-              $new_referenced_target_ids[] = ['target_id' => $entity_reference->id()];
+              $values = ['target_id' => $entity_reference->id()];
+              // Include other properties from the cloned field, e.g. alt text.
+              foreach ($value[$delta] as $key => $val) {
+                if ($key != 'target_id') {
+                  $values[$key] = $val;
+                }
+              }
+              $new_referenced_target_ids[] = $values;
               continue;
             }
 
