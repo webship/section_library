@@ -24,9 +24,6 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 
 /**
  * Provides a form for adding a section to the library.
- *
- * @internal
- *   Form classes are internal.
  */
 class AddSectionToLibraryForm extends ContentEntityForm {
 

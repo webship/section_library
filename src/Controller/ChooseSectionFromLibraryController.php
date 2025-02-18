@@ -24,9 +24,6 @@ use Drupal\Core\Render\Markup;
 
 /**
  * Defines a controller to choose a section from library.
- *
- * @internal
- *   Controller classes are internal.
  */
 class ChooseSectionFromLibraryController implements ContainerInjectionInterface {
 

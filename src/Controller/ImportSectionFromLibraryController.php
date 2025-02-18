@@ -17,9 +17,6 @@ use Drupal\layout_builder\Section;
 
 /**
  * Defines a controller to import a section.
- *
- * @internal
- *   Controller classes are internal.
  */
 class ImportSectionFromLibraryController implements ContainerInjectionInterface {
 

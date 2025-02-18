@@ -7,8 +7,6 @@ use Drupal\Core\Form\FormStateInterface;
 
 /**
  * Section template settings for this site.
- *
- * @internal
  */
 class SettingsForm extends ConfigFormBase {
 
