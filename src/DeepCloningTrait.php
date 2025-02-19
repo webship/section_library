@@ -2,6 +2,7 @@
 
 namespace Drupal\section_library;
 
+use Drupal\Core\Field\EntityReferenceFieldItemListInterface;
 use Drupal\Core\Utility\Error;
 use Drupal\layout_builder\Plugin\Block\InlineBlock;
 use Drupal\layout_builder\SectionComponent;
@@ -136,6 +137,10 @@ trait DeepCloningTrait {
   protected function cloneReferencedEntities($entity) {
     $entity_fields = $entity->getFields();
     foreach ($entity_fields as $field_key => $entity_field) {
+      if (!($entity_field instanceof EntityReferenceFieldItemListInterface)) {
+        continue;
+      }
+
       $value = $entity_field->getValue();
       // Handle Paragraph as special case as it does not support
       // referencedEntities(), check issue #3089724, also it uses revision id.
@@ -182,7 +187,6 @@ trait DeepCloningTrait {
           $entity->set($field_key, $new_referenced_target_ids);
         }
       }
-
     }
   }
 
@@ -214,12 +218,12 @@ trait DeepCloningTrait {
       && isset($value[0]['target_id'])
       && $entity_field->getSetting('target_type') == 'paragraph'
     ) {
+      $paragraph_storage = \Drupal::entityTypeManager()->getStorage('paragraph');
+      $default_fields = \Drupal::service('entity_field.manager')->getFieldDefinitions('paragraph', NULL);
       foreach ($value as $key => $item) {
         // createDuplicates() creates a duplicate with the same parent_id.
         // Our duplicate needs to be independent of original inline block id.
-        $paragraph_storage = \Drupal::entityTypeManager()->getStorage('paragraph');
         $paragraph = $paragraph_storage->load($item['target_id']);
-        $default_fields = \Drupal::service('entity_field.manager')->getFieldDefinitions('paragraph', NULL);
         $fields = $paragraph->getFields();
         $new_paragraph = $paragraph_storage->create([
           'type' => $paragraph->getType(),
