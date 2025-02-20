@@ -34,7 +34,6 @@ use Drupal\Core\Field\FieldStorageDefinitionInterface;
  *     },
  *   },
  *   base_table = "section_library_template",
- *   data_table = "section_library_template_field_data",
  *   translatable = FALSE,
  *   admin_permission = "administer section library template entities",
  *   entity_keys = {

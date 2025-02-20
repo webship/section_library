@@ -5,8 +5,8 @@
  * Post update functions for Section Library.
  */
 
+use Drupal\Component\Utility\Crypt;
 use Drupal\Core\Entity\Sql\SqlContentEntityStorage;
-use Symfony\Component\Yaml\Yaml;
 
 /**
  * Update section_library_template entity to be fieldable.
@@ -23,8 +23,7 @@ function section_library_post_update_make_templates_fieldable(&$sandbox) {
   }
   // Update the template entity settings.
   $entity_type->setStorageClass(SqlContentEntityStorage::class);
-  $entity_type->set('field_ui_base_route', 'entity.section_library_template.collection');
-  $entity_type->set('data_table', 'section_library_template_field_data');
+  $entity_type->set('field_ui_base_route', 'section_library.admin_index');
   $last_installed_schema_repository = \Drupal::service('entity.last_installed_schema.repository');
   $field_storage_definitions = $last_installed_schema_repository->getLastInstalledFieldStorageDefinitions('section_library_template');
   $entityUpdateManager->updateFieldableEntityType($entity_type, $field_storage_definitions, $sandbox);
@@ -37,18 +36,7 @@ function section_library_post_update_make_templates_fieldable(&$sandbox) {
 function section_library_post_update_image_fields_in_views(&$sandbox) {
   $config_factory = \Drupal::configFactory();
 
-  // Make sure the section library collection view exists.
-  $view = $config_factory->getEditable('views.view.section_library');
-
-  // Create the view if it doesn't exist.
-  if (!$view->isNew()) {
-    $config_path = \Drupal::service('extension.list.module')->getPath('section_library') . '/config/install/';
-    $data = Yaml::parseFile($config_path . 'views.view.section_library.yml');
-    $view->setData($data)->save(TRUE);
-    return t('Imported default section library collection view.');
-  }
-
-  // Otherwise, update the existing views.
+  // Update the existing section template views.
   foreach ($config_factory->listAll('views.view.') as $view_config_name) {
     $view = $config_factory->getEditable($view_config_name);
     $base_table = $view->get('base_table');
@@ -85,4 +73,72 @@ function section_library_post_update_image_fields_in_views(&$sandbox) {
   }
 
   return t('Updated section library template views to use image instead of file field.');
+}
+
+/**
+ * Add core hash and UUID to section_library view if needed.
+ *
+ * Note: Only for dev branch updates.
+ */
+function section_library_post_update_image_fields_in_views_uuid(&$sandbox) {
+  $config_factory = \Drupal::configFactory();
+  $configName = 'views.view.section_library';
+  $config = $config_factory->getEditable($configName);
+  if ($config->get('base_table') === 'section_library_template') {
+    $data = [];
+
+    // Set default _core if needed.
+    if ($config->get('_core') == NULL) {
+      $data['_core'] = [
+        'default_config_hash' => Crypt::hashBase64(\serialize($configName)),
+      ];
+    }
+    elseif ($config->get('_core.default_config_hash') == NULL) {
+      $data['_core'] = $config->get('_core') + [
+        'default_config_hash' => Crypt::hashBase64(\serialize($configName)),
+      ];
+    }
+    $changed = FALSE;
+    if (!empty($data)) {
+      foreach ($data as $key => $value) {
+        $config->set($key, $value);
+      }
+      $changed = TRUE;
+    }
+
+    // Set default UUID if needed.
+    if ($config->get('uuid') == NULL) {
+      $uuid = \Drupal::service('uuid')->generate();
+      $config->set('uuid', $uuid);
+      $changed = TRUE;
+    }
+    if ($changed) {
+      $config->save(TRUE);
+      return t('Add UUID and/or _core hash to section library view.');
+    }
+  }
+
+  return t('No changes needed to section library view.');
+}
+
+/**
+ * Update field_ui_base_route to the new settings form if needed.
+ *
+ * Note: Only for dev branch updates.
+ */
+function section_library_post_update_make_templates_fieldable_field_ui(&$sandbox) {
+  $entityUpdateManager = \Drupal::entityDefinitionUpdateManager();
+  $entity_type = $entityUpdateManager->getEntityType('section_library_template');
+  if (!$entity_type) {
+    return;
+  }
+  if ($entity_type->get('field_ui_base_route') === 'section_library.admin_index') {
+    return t('No changes needed to section template entity.');
+  }
+  $entity_type->set('field_ui_base_route', 'section_library.admin_index');
+  $entity_type->set('data_table', NULL);
+  $last_installed_schema_repository = \Drupal::service('entity.last_installed_schema.repository');
+  $field_storage_definitions = $last_installed_schema_repository->getLastInstalledFieldStorageDefinitions('section_library_template');
+  $entityUpdateManager->updateFieldableEntityType($entity_type, $field_storage_definitions, $sandbox);
+  return t('Updated field_ui_base_route for section_library_template entity.');
 }
