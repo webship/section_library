@@ -50,7 +50,7 @@
             }
           }
           if (filterResult) {
-            link.parentElement.style.display = 'flex';
+            link.parentElement.style.display = '';
           } else {
             link.parentElement.style.display = 'none';
           }
@@ -68,7 +68,7 @@
           } else if (filterType === 'any' && query.length < 2) {
             // If no filter is applied, show all links.
             filterLinks.forEach(function (link) {
-              link.parentElement.style.display = 'flex';
+              link.parentElement.style.display = '';
             });
             Drupal.announce(Drupal.t('All available sections are listed.'));
           }
