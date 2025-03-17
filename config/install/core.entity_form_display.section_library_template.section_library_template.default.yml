@@ -1,8 +1,6 @@
 langcode: en
 status: true
 dependencies:
-  config:
-    - image.style.thumbnail
   module:
     - image
     - section_library
@@ -17,7 +15,7 @@ content:
     region: content
     settings:
       progress_indicator: throbber
-      preview_image_style: thumbnail
+      preview_image_style: ''
     third_party_settings: {  }
   label:
     type: string_textfield

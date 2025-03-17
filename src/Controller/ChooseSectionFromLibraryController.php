@@ -193,7 +193,7 @@ class ChooseSectionFromLibraryController implements ContainerInjectionInterface 
   protected function getSectionLinks(SectionStorageInterface $section_storage, int $delta) {
     // Get the configured image style for section images.
     $templateDisplay = $this->entityTypeManager->getStorage('entity_view_display')->load('section_library_template.section_library_template.default');
-    if ($templateDisplay && $templateDisplay->getRenderer('image')->getSetting('image_style')) {
+    if ($templateDisplay && $templateDisplay->getRenderer('image')) {
       $image_style = $templateDisplay->getRenderer('image')->getSetting('image_style');
     }
     if (!isset($image_style)) {

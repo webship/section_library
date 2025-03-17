@@ -1,8 +1,6 @@
 langcode: en
 status: true
 dependencies:
-  config:
-    - image.style.medium
   module:
     - image
     - section_library
@@ -16,7 +14,7 @@ content:
     label: hidden
     settings:
       image_link: ''
-      image_style: medium
+      image_style: ''
       image_loading:
         attribute: lazy
     third_party_settings: {  }
