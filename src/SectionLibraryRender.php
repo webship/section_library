@@ -50,6 +50,7 @@ class SectionLibraryRender implements TrustedCallbackInterface {
           'target' => 'layout-builder-modal',
           // cspell:disable-next-line
           'autoResize' => $modal_config->get('modal_autoresize'),
+          'drupalAutoButtons' => FALSE,
           'modal' => TRUE,
         ]);
 
