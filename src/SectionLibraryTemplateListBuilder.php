@@ -36,4 +36,26 @@ class SectionLibraryTemplateListBuilder extends EntityListBuilder {
     return $row + parent::buildRow($entity);
   }
 
+  /**
+   * Gets this list's default operations.
+   *
+   * @param \Drupal\Core\Entity\EntityInterface $entity
+   *   The entity the operations are for.
+   *
+   * @return array
+   *   The array structure is identical to the return value of
+   *   self::getOperations().
+   */
+  protected function getDefaultOperations(EntityInterface $entity) {
+    $operations = parent::getDefaultOperations($entity);
+    if ($entity->access('view') && $entity->hasLinkTemplate('preview')) {
+      $operations['preview'] = [
+        'title' => $this->t('Preview'),
+        'weight' => 0,
+        'url' => $this->ensureDestination($entity->toUrl('preview')),
+      ];
+    }
+    return $operations;
+  }
+
 }

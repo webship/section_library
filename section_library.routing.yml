@@ -47,3 +47,17 @@ section_library.admin_index:
     _title: 'Section library'
   requirements:
     _permission: 'administer section library template entities'
+
+entity.section_library_template.preview:
+  path: '/admin/content/section-library/{section_library_template}/preview'
+  defaults:
+    _controller: '\Drupal\section_library\Controller\PreviewSectionController::build'
+    _title_callback: '\Drupal\section_library\Controller\PreviewSectionController::title'
+  requirements:
+    _entity_access: 'section_library_template.view'
+    section_library_template: \d+
+  options:
+    _admin_route: FALSE
+    parameters:
+      section_library_template:
+        type: entity:section_library_template

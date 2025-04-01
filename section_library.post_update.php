@@ -142,3 +142,10 @@ function section_library_post_update_make_templates_fieldable_field_ui(&$sandbox
   $entityUpdateManager->updateFieldableEntityType($entity_type, $field_storage_definitions, $sandbox);
   return t('Updated field_ui_base_route for section_library_template entity.');
 }
+
+/**
+ * Clear cache to reflect new preview route.
+ */
+function section_library_post_update_preview_route_clear_cache(&$sandbox) {
+  // Empty update to cause a cache rebuild so that the new route appears.
+}

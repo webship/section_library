@@ -46,6 +46,7 @@ use Drupal\Core\Field\FieldStorageDefinitionInterface;
  *   },
  *   links = {
  *     "canonical" = "/admin/content/section-library/{section_library_template}",
+ *     "preview" = "/admin/content/section-library/{section_library_template}/preview",
  *     "collection" = "/admin/content/section-library",
  *     "edit-form" = "/admin/content/section-library/{section_library_template}/edit",
  *     "delete-form" = "/admin/content/section-library/{section_library_template}/delete"
