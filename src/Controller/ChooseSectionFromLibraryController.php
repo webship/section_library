@@ -149,8 +149,8 @@ class ChooseSectionFromLibraryController implements ContainerInjectionInterface 
     ];
 
     // Use configured labels.
-    $sectionLabel = $this->config->get('section_label');
-    $templateLabel = $this->config->get('template_label');
+    $sectionLabel = $this->config->get('section_label') ?? 'Section';
+    $templateLabel = $this->config->get('template_label') ?? 'Template';
     $template_types = [
       'any' => $this->t('- Any -'),
       'section' => $sectionLabel,

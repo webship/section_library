@@ -25,8 +25,8 @@ class SectionLibraryRender implements TrustedCallbackInterface {
     if (isset($elements['layout_builder'])) {
       $sections = $elements['layout_builder'];
       $config = \Drupal::config('section_library.settings');
-      $section_label = strtolower($config->get('section_label'));
-      $template_label = strtolower($config->get('template_label'));
+      $section_label = strtolower($config->get('section_label') ?? 'section');
+      $template_label = strtolower($config->get('template_label') ?? 'template');
 
       $url_options = [
         'attributes' => [

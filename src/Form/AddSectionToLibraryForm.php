@@ -155,8 +155,8 @@ class AddSectionToLibraryForm extends ContentEntityForm {
 
     if (isset($form['actions']['submit'])) {
       // Use configured labels.
-      $sectionLabel = strtolower($this->config->get('section_label'));
-      $templateLabel = strtolower($this->config->get('template_label'));
+      $sectionLabel = strtolower($this->config->get('section_label') ?? 'section');
+      $templateLabel = strtolower($this->config->get('template_label') ?? 'template');
       if ($this->templateType === 'template') {
         $form['actions']['submit']['#value'] = $this->t('Add :templateLabel', [':templateLabel' => $templateLabel]);
       }
@@ -240,7 +240,7 @@ class AddSectionToLibraryForm extends ContentEntityForm {
    *   Title to use for the route.
    */
   public function titleCallback(string $template_type = 'section'): string {
-    $label = $this->config->get($template_type . '_label');
+    $label = $this->config->get($template_type . '_label') ?? 'Section';
     return $this->t('Add %type to Library', ['%type' => $label]);
   }
 
