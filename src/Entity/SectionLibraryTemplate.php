@@ -198,7 +198,7 @@ class SectionLibraryTemplate extends ContentEntityBase implements SectionLibrary
       ->setSettings([
         'uri_scheme' => 'public',
         'file_directory' => 'section_library',
-        'file_extensions' => 'gif png jpg jpeg',
+        'file_extensions' => 'gif png jpg jpeg webp',
       ])
       ->setDisplayOptions('view', [
         'label' => 'hidden',
