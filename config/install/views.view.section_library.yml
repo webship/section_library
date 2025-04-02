@@ -272,7 +272,7 @@ display:
           empty_zero: false
           hide_alter_empty: true
           click_sort_column: value
-          type: list_default
+          type: section_library_template_type
           settings: {  }
           group_column: value
           group_columns: {  }
