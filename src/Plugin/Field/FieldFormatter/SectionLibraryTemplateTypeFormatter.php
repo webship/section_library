@@ -90,4 +90,5 @@ class SectionLibraryTemplateTypeFormatter extends FormatterBase {
     }
     return FALSE;
   }
+
 }
