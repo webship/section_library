@@ -91,7 +91,6 @@ trait DeepCloningTrait {
           // Now fetch the entity itself for recursive cloning. We have to use
           // reflection for this as it's a protected method.
           $reflectionMethod = new \ReflectionMethod($plugin_block, 'getEntity');
-          $reflectionMethod->setAccessible(TRUE);
           $entity = $reflectionMethod->invoke($plugin_block);
           $duplicate_entity = $entity->createDuplicate();
           $configuration['block_uuid'] = NULL;

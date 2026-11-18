@@ -2,6 +2,7 @@
 
 namespace Drupal\section_library;
 
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityListBuilder;
 use Drupal\Core\Link;
@@ -41,13 +42,15 @@ class SectionLibraryTemplateListBuilder extends EntityListBuilder {
    *
    * @param \Drupal\Core\Entity\EntityInterface $entity
    *   The entity the operations are for.
+   * @param \Drupal\Core\Cache\CacheableMetadata|null $cacheability
+   *   (optional) The cacheability metadata for the operations.
    *
    * @return array
    *   The array structure is identical to the return value of
    *   self::getOperations().
    */
-  protected function getDefaultOperations(EntityInterface $entity) {
-    $operations = parent::getDefaultOperations($entity);
+  protected function getDefaultOperations(EntityInterface $entity, ?CacheableMetadata $cacheability = NULL) {
+    $operations = parent::getDefaultOperations($entity, $cacheability);
     if ($entity->access('view') && $entity->hasLinkTemplate('preview')) {
       $operations['preview'] = [
         'title' => $this->t('Preview'),
