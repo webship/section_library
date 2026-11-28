@@ -17,6 +17,6 @@
       "source": "http://cgit.drupalcode.org/section_library"
   },
   "require": {
-      "drupal/core": "^10.3 || ^11"
+      "drupal/core": "^10.3 || ^11 || ^12.0"
   }
 }
