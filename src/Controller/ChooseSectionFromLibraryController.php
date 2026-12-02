@@ -3,6 +3,7 @@
 namespace Drupal\section_library\Controller;
 
 use Drupal\Component\Render\MarkupInterface;
+use Drupal\Component\Utility\Html;
 use Drupal\Core\Ajax\AjaxHelperTrait;
 use Drupal\Core\Config\ConfigManagerInterface;
 use Drupal\Core\Config\ImmutableConfig;
@@ -295,7 +296,8 @@ class ChooseSectionFromLibraryController implements ContainerInjectionInterface 
       // Fallback: use default library image from module.
       $img = '<img src="' . $default_path . '"/>';
     }
-    return Markup::create('<span class="section-library-link-img">' . $img . '</span><span class="section-library-link-label">' . $section->label() . '</span>');
+    $sanitized_label = Html::escape($section->label());
+    return Markup::create('<span class="section-library-link-img">' . $img . '</span><span class="section-library-link-label">' . $sanitized_label . '</span>');
   }
 
   /**
